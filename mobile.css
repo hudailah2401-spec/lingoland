@@ -1,0 +1,22 @@
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+#screen-game,#screen-game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.modal{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.modal-box{max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#rotate-tip{display:none}
+@media (pointer:coarse){
+ .fire-key{display:none}
+ #screen-game .hud-bottom-left{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+}
+@media (orientation:portrait) and (max-width:600px){
+ #screen-game .hud-top{gap:4px;padding-left:4px;padding-right:4px}
+ #screen-game .hud-top>*{min-width:0}
+ #screen-game .team-score{flex:1 1 0;padding:4px;gap:4px}
+ #screen-game .team-name,#screen-game .cat-pill,#screen-game .map-pill{display:none}
+ #screen-game .timer-box{flex:0 0 auto;flex-direction:column;gap:2px}
+ #screen-game #toast-banner{top:176px;max-width:92%}
+ #screen-game .hud-bottom-left{left:8px;transform:none;bottom:calc(152px + env(safe-area-inset-bottom,0px))}
+ #rotate-tip{display:flex;align-items:center;gap:6px;position:fixed;z-index:30;left:8px;right:96px;bottom:calc(190px + env(safe-area-inset-bottom,0px));padding:4px 4px 4px 12px;border-radius:14px;background:#14213d;color:#fff;font-size:13px}
+ #rotate-tip span{flex:1}
+ #screen-game #rotate-tip button{border:0;background:transparent;color:#fff;font-size:18px}
+}
+@media (max-height:500px){#btn-start-game{min-height:52px;font-size:20px;bottom:6px}}

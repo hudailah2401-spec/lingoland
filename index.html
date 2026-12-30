@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lingo Land ดินแดนภาษา</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#14213d" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./mobile.css" />
+</head>
+<body>
+  <!-- ========== 0. หน้าโลโก้ก่อนเข้าเกม (Splash Screen) ========== -->
+  <section id="screen-splash" class="screen active">
+    <div class="splash-top-tools">
+      <button type="button" id="btn-splash-audio" class="btn-splash-tool" title="เสียง" aria-label="เสียง">🔊 เสียง</button>
+      <button type="button" id="btn-splash-vocab" class="btn-splash-tool" title="สมุดคำ" aria-label="สมุดคำ">📚 สมุดคำ</button>
+      <button type="button" id="btn-splash-stickers" class="btn-splash-tool" title="สติกเกอร์" aria-label="สติกเกอร์">🏅 สติกเกอร์</button>
+    </div>
+
+    <div class="splash-center">
+      <img src="./assets/logo-lingo-land.png" alt="Lingo Land" class="splash-logo" />
+      <button type="button" id="btn-splash-play" class="btn-splash-play">▶ เริ่มเล่น</button>
+    </div>
+  </section>
+
+  <!-- ========== 1. หน้าเลือกตั้งค่า (Setup Screen) ========== -->
+  <section id="screen-home" class="screen">
+    <div class="home-shell">
+      <header class="home-header">
+        <div class="brand">
+          <button type="button" id="btn-setup-back" class="btn-ghost btn-back" aria-label="กลับ">← กลับ</button>
+          <img src="./assets/logo-lingo-land.png" alt="Lingo Land" class="setup-mini-logo" />
+        </div>
+        <div class="header-right">
+          <div class="home-stats" id="home-stats">
+            <span class="stat-pill">Lv.<strong id="stat-level">1</strong></span>
+            <span class="stat-pill">⭐ <strong id="stat-stars">0</strong></span>
+            <span class="stat-pill">✨ <strong id="stat-xp">0</strong> XP</span>
+          </div>
+          <div class="header-tools">
+            <button type="button" id="btn-ui-lang" class="btn-ghost btn-sm" title="เปลี่ยนภาษาเมนู">🌐 TH</button>
+            <button type="button" id="btn-open-vocab" class="btn-secondary btn-sm">📚 สมุดคำ</button>
+            <button type="button" id="btn-open-stickers" class="btn-ghost btn-sm">🏅 สติกเกอร์</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="setup-grid">
+        <!-- ซ้าย: ตั้งค่าภาษา ระดับ โหมด เวลา ดินแดน -->
+        <div class="card setup-card">
+          <div class="field-group">
+            <label id="lbl-target-lang">เลือกภาษา</label>
+            <div class="lang-grid all-12" id="lang-options"></div>
+          </div>
+
+          <div class="field-group">
+            <label id="lbl-difficulty">ระดับความยาก</label>
+            <div class="chip-row wrap" id="level-options"></div>
+          </div>
+
+          <div class="field-group">
+            <label id="lbl-mode">โหมดการเล่น</label>
+            <div class="mode-row" id="mode-options">
+              <button type="button" class="mode-btn selected" data-mode="1v1">⚔️ เล่นเดี่ยว</button>
+              <button type="button" class="mode-btn" data-mode="3v3">🤝 เล่นเป็นทีม (รหัสห้อง 6 ตัว)</button>
+            </div>
+            <div id="room-code-panel" class="room-code-panel hidden">
+              <input type="text" id="room-code-input" maxlength="6" placeholder="รหัส 6 ตัว" aria-label="รหัสห้อง 6 ตัว" />
+              <button type="button" id="btn-gen-room" class="btn-secondary btn-sm">🎲 สุ่มรหัส</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label id="lbl-duration">เวลาเล่น</label>
+            <div class="chip-row wrap" id="duration-options">
+              <button type="button" class="chip selected" data-duration="300">⏱️ 5 นาที</button>
+              <button type="button" class="chip" data-duration="720">⏱️ 12 นาที</button>
+              <button type="button" class="chip" data-duration="0">∞ ไม่จับเวลา</button>
+            </div>
+          </div>
+
+          <div class="field-group inline-toggle">
+            <div class="audio-toggles">
+              <button type="button" id="btn-bgm-toggle" class="btn-ghost btn-sm">🎵 เพลง: เปิด</button>
+              <button type="button" id="btn-audio-toggle" class="btn-ghost btn-sm">🔊 เสียง: เปิด</button>
+            </div>
+            <span class="outfit-pill" id="active-outfit-label">ชุด: ปกติ</span>
+          </div>
+        </div>
+
+        <!-- ขวา: เลือกตัวละคร 6 ตัว + ปุ่มเริ่ม -->
+        <div class="card hero-card-panel">
+          <div class="label-row">
+            <label class="section-label" id="lbl-heroes">เลือกตัวละคร</label>
+          </div>
+          <div class="hero-grid" id="hero-options"></div>
+          <p id="hero-skill-preview" class="hero-skill-preview"></p>
+
+          <div class="action-bar home-cta-bar">
+            <button type="button" id="btn-start-game" class="btn-primary btn-cta-big">▶ เริ่มเกมเลย!</button>
+            <button type="button" id="btn-preview-words" class="btn-secondary">📖 ดูคำก่อนเล่น</button>
+          </div>
+        </div>
+
+        <!-- แถวล่างเต็มความกว้าง: เลือกดินแดน 5 ดินแดน กว้าง อ่านง่าย -->
+        <div class="card map-select-panel">
+          <label id="lbl-map">เลือกดินแดน</label>
+          <div class="map-grid-wide" id="category-options"></div>
+        </div>
+      </div>
+
+      <p class="mobile-hint" id="home-hint">💡 ลูกศร / WASD หรือแตะพื้นเพื่อเดิน • Space / F ยิงอาวุธ • E ใช้สกิล</p>
+    </div>
+  </section>
+
+  <!-- ========== โมดอลดูคำศัพท์ 6 ใบก่อนเล่น ========== -->
+  <div id="modal-preview" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h2>คำศัพท์ก่อนเข้าสนาม</h2>
+        <button type="button" id="btn-close-preview" class="btn-icon" aria-label="ปิด">✕</button>
+      </div>
+      <div id="preview-cards" class="preview-grid"></div>
+      <div class="modal-foot">
+        <button type="button" id="btn-start-from-preview" class="btn-primary">▶ เริ่มเกมเลย!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 2. หน้าสนามเล่น (Arena) ========== -->
+  <section id="screen-game" class="screen">
+    <div class="hud-top">
+      <div class="team-score team-star">
+        <span class="team-icon">★</span>
+        <div class="base-hp-wrap">
+          <div class="base-hp-meta">
+            <span class="team-name">ฐานฟ้า</span>
+            <span class="orb-count" id="star-base-hp-text">500</span>
+          </div>
+          <div class="base-hp-track"><div class="base-hp-fill star" id="star-base-hp-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="timer-box">
+        <span id="game-timer">05:00</span>
+        <span id="game-map-label" class="map-pill">หมู่บ้านทักทาย</span>
+        <span id="game-cat-label" class="cat-pill">หมวด: ทักทาย</span>
+        <span id="wave-timer-pill" class="wave-pill">เวฟแรก 00:10</span>
+      </div>
+
+      <div class="team-score team-leaf">
+        <div class="base-hp-wrap">
+          <div class="base-hp-meta">
+            <span class="orb-count" id="leaf-base-hp-text">500</span>
+            <span class="team-name">ฐานชมพู</span>
+          </div>
+          <div class="base-hp-track"><div class="base-hp-fill leaf" id="leaf-base-hp-bar"></div></div>
+        </div>
+        <span class="team-icon">🌸</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- แจ้งเตือนสั้นๆ / Toast เฉลยคำศัพท์ กลางบน -->
+      <div id="toast-banner" class="toast hidden"></div>
+      <div id="quiz-toast" class="quiz-toast hidden"></div>
+
+      <!-- แผงสถิติสด (มุมขวาบนใต้แถบฐานทีมชมพู) -->
+      <div class="live-stats-panel" id="live-stats-panel" aria-label="สถิติสด">
+        <div class="ls-item" title="จำนวนครั้งที่เข้าเติม HP สำเร็จ">💚 เติม HP: <strong id="ls-heals">0</strong></div>
+        <div class="ls-item" title="จำนวนครั้งที่ฮีโร่ HP หมด">💤 ตาย: <strong id="ls-deaths">0</strong></div>
+        <div class="ls-item" title="จำนวนทหาร/ฮีโร่ที่กำจัดได้">🎯 กำจัด: <strong id="ls-kills">0</strong></div>
+        <div class="ls-item" title="จำนวนข้อคำถามที่ตอบถูก">✅ ถูก: <strong id="ls-correct">0</strong></div>
+      </div>
+
+      <!-- ป้ายนับถอยหลังเกิดใหม่ที่ฐาน -->
+      <div id="respawn-overlay" class="respawn-overlay hidden">
+        <div class="respawn-card">
+          <span class="respawn-emoji">💫</span>
+          <h3>กำลังพักฟื้นที่ฐานฟ้า</h3>
+          <p>เกิดใหม่ใน <strong id="respawn-countdown">5</strong> วินาที</p>
+        </div>
+      </div>
+
+      <!-- ปุ่มคำพูดด่วน / เสียง / ออก มุมซ้ายบน -->
+      <div class="hud-mini-actions">
+        <button type="button" id="btn-quick-chat" class="btn-hud" title="คำพูดด่วน">💬</button>
+        <button type="button" id="btn-game-bgm" class="btn-hud" title="เปิด/ปิดเพลง">🎵</button>
+        <button type="button" id="btn-game-audio" class="btn-hud" title="เปิด/ปิดเสียง">🔊</button>
+        <button type="button" id="btn-exit-game" class="btn-hud" title="กลับหน้าแรก">🏠</button>
+      </div>
+
+      <!-- เมนูคำพูดด่วน -->
+      <div id="quick-chat-menu" class="quick-chat-popover hidden"></div>
+
+      <!-- สถานะคะแนนคำศัพท์ อาวุธประจำกาย และสกิล (มุมขวาล่าง) -->
+      <div class="hud-bottom-right">
+        <div class="carry-badge" id="carry-badge" title="คะแนนคำศัพท์">
+          <span>📚</span>
+          <strong id="carried-light">0</strong>
+        </div>
+        <button type="button" id="btn-fire" class="fire-btn" title="ยิงตอบโต้ (Space / F)">
+          <span class="fire-emoji" id="fire-emoji">✨</span>
+          <span class="fire-name" id="fire-name">คทาแสง</span>
+          <span class="fire-key">Space / F</span>
+        </button>
+        <button type="button" id="btn-skill" class="skill-btn" disabled title="ใช้สกิล (E)">
+          <span class="skill-emoji" id="skill-emoji">🐱</span>
+          <span class="skill-name" id="skill-name">ใบ้คำ</span>
+          <span class="skill-charge" id="skill-charge">0%</span>
+        </button>
+      </div>
+
+      <!-- ป้ายบอกสถานะผู้เล่นมุมซ้ายล่าง -->
+      <div class="hud-bottom-left">
+        <span class="status-chip" id="player-status">ลูกศร / WASD / แตะพื้นเพื่อเดิน</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== โมดอลคำถาม (ปิดทันทีเมื่อคลิกคำตอบ) ========== -->
+  <div id="modal-quiz" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box quiz-box">
+      <div class="quiz-head">
+        <span class="shield-pill">🛡️ โล่กันโจมตีทำงานอยู่</span>
+        <span id="quiz-cat-badge" class="cat-pill">หมวดคำ</span>
+        <span id="quiz-srs-badge" class="srs-pill hidden"></span>
+        <span id="quiz-timer" class="quiz-timer hidden">15s</span>
+      </div>
+
+      <div id="quiz-prompt" class="quiz-prompt"></div>
+
+      <div id="quiz-body" class="quiz-body"></div>
+
+      <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+
+      <div class="quiz-foot">
+        <button type="button" id="btn-quiz-hint" class="btn-ghost btn-sm hidden">💡 ดูคำใบ้</button>
+        <button type="button" id="btn-quiz-replay" class="btn-ghost btn-sm">🔊 ฟังเสียง</button>
+        <button type="button" id="btn-quiz-close" class="btn-secondary btn-sm">✕ ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 3. หน้าสรุปผล (Result & Review) ========== -->
+  <section id="screen-result" class="screen">
+    <div class="result-shell">
+      <div class="result-banner" id="result-banner">
+        <h2 id="result-title">VICTORY (ชนะ)</h2>
+        <p id="result-subtitle">ทุกคนช่วยกันปกป้องฐานได้อย่างยอดเยี่ยม</p>
+      </div>
+
+      <div class="result-grid">
+        <div class="card result-stats-card">
+          <h3>คะแนนและสถิติ</h3>
+          <div class="reward-row rov-stats-row">
+            <div class="reward-box">
+              <span class="reward-icon">📚</span>
+              <strong id="res-vocab-score">0</strong>
+              <small>คะแนนคำศัพท์</small>
+            </div>
+            <div class="reward-box">
+              <span class="reward-icon">⚡</span>
+              <strong id="res-avg-speed">0.0s</strong>
+              <small>ความเร็วตอบเฉลี่ย</small>
+            </div>
+            <div class="reward-box">
+              <span class="reward-icon">💫</span>
+              <strong id="res-respawns">0</strong>
+              <small>จำนวนครั้งเกิดใหม่</small>
+            </div>
+          </div>
+          <div class="reward-row">
+            <div class="reward-box">
+              <span class="reward-icon">⭐</span>
+              <strong id="res-stars">+3</strong>
+              <small>ดาวทีม</small>
+            </div>
+            <div class="reward-box">
+              <span class="reward-icon">🎯</span>
+              <strong id="res-kills">0</strong>
+              <small>กำจัดศัตรู</small>
+            </div>
+            <div class="reward-box">
+              <span class="reward-icon">✅</span>
+              <strong id="res-accuracy">0%</strong>
+              <small>ความแม่นยำ</small>
+            </div>
+          </div>
+
+          <div class="xp-bar-wrap">
+            <div class="xp-meta">
+              <span id="res-level-label">Level 1</span>
+              <span id="res-xp-progress">0 / 100 XP</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="res-xp-fill"></div></div>
+          </div>
+
+          <div id="res-unlocks" class="unlocks-box hidden"></div>
+          <p id="res-adaptive-msg" class="adaptive-msg hidden"></p>
+
+          <div class="action-bar">
+            <button type="button" id="btn-play-again" class="btn-primary">🔁 เล่นอีกครั้ง</button>
+            <button type="button" id="btn-result-vocab" class="btn-secondary">📚 สมุดคำศัพท์</button>
+            <button type="button" id="btn-go-home" class="btn-ghost">🏠 กลับหน้าหลัก</button>
+          </div>
+        </div>
+
+        <div class="card review-card">
+          <h3>คำศัพท์ที่ควรทบทวน</h3>
+          <div id="review-list" class="review-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. หน้าสมุดคำศัพท์ & สติกเกอร์ ========== -->
+  <section id="screen-vocab" class="screen">
+    <div class="vocab-shell">
+      <header class="vocab-header">
+        <div class="brand">
+          <span class="brand-badge">📚</span>
+          <div>
+            <h2>สมุดคำศัพท์ & ของสะสม</h2>
+            <p class="subtitle" id="vocab-progress-text">ความก้าวหน้า: 0 / 1000 คำ</p>
+          </div>
+        </div>
+        <div class="header-tools">
+          <button type="button" id="btn-tab-vocab" class="btn-secondary btn-sm active-tab">📖 สมุดคำ</button>
+          <button type="button" id="btn-tab-stickers" class="btn-ghost btn-sm">🏅 สติกเกอร์ & ชุด</button>
+          <button type="button" id="btn-vocab-back" class="btn-primary btn-sm">← กลับ</button>
+        </div>
+      </header>
+
+      <div id="panel-vocab" class="card vocab-panel">
+        <div class="vocab-filters">
+          <select id="filter-lang" class="filter-select" aria-label="ภาษา"><option value="th">TH ไทย</option><option value="en">GB อังกฤษ</option><option value="es">ES สเปน</option><option value="fr">FR ฝรั่งเศส</option><option value="ja">JP ญี่ปุ่น</option><option value="de">DE เยอรมัน</option><option value="it">IT อิตาลี</option><option value="ko">KR เกาหลี</option><option value="zh">CN จีนกลาง</option><option value="pt">BR โปรตุเกส</option><option value="ru">RU รัสเซีย</option><option value="hi">IN ฮินดี</option></select>
+          <select id="filter-level" class="filter-select" aria-label="ระดับความยาก"><option value="all">ทุกระดับ</option><option value="easy">ง่าย (easy)</option><option value="medium">กลาง (medium)</option><option value="hard">ยาก (hard)</option></select>
+          <input id="filter-search" class="filter-select" type="search" placeholder="ค้นหาคำ" aria-label="ค้นหาคำศัพท์">
+          <select id="filter-cat" class="filter-select" aria-label="กรองหมวดคำ">
+            <option value="all">ทุกหมวด</option>
+            <option value="greeting">ทักทาย/ครอบครัว/ตัวเลข</option>
+            <option value="animal">สัตว์/สี/ธรรมชาติ</option>
+            <option value="food">อาหาร/ผลไม้</option>
+            <option value="school">โรงเรียน/สิ่งของ</option>
+            <option value="travel">เดินทาง/สถานที่</option>
+          </select>
+          <select id="filter-srs" class="filter-select" aria-label="กรองสถานะการทบทวน">
+            <option value="all">ทุกสถานะ SRS</option>
+            <option value="due">🔁 ถึงรอบทบทวน</option>
+            <option value="learning">⏳ กำลังเรียน</option>
+            <option value="mastered">⭐ แม่นแล้ว</option>
+            <option value="new">🆕 คำใหม่</option>
+          </select>
+        </div>
+        <div id="vocab-grid" class="vocab-grid"></div>
+      </div>
+
+      <div id="panel-stickers" class="card vocab-panel hidden">
+        <h3>👗 ชุดตัวละคร</h3>
+        <div id="outfit-grid" class="outfit-grid"></div>
+
+        <h3 style="margin-top: 16px;">🏅 สติกเกอร์สะสม</h3>
+        <div id="sticker-grid" class="sticker-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- โหลดข้อมูลเกม คลังคำศัพท์ 1,000 คำต่อภาษา (th / en) และสคริปต์ทั้งหมด -->
+  <script src="./assets/sprites/manifest.js"></script>
+  <script src="./data.js"></script>
+  <script src="data/words/th.js"></script>
+  <script src="data/words/en.js"></script>
+  <script src="data/words/es.js"></script>
+  <script src="data/words/fr.js"></script>
+  <script src="data/words/ja.js"></script>
+  <script src="data/words/de.js"></script>
+  <script src="data/words/it.js"></script>
+  <script src="data/words/ko.js"></script>
+  <script src="data/words/zh.js"></script>
+  <script src="data/words/pt.js"></script>
+  <script src="data/words/ru.js"></script>
+  <script src="data/words/hi.js"></script>
+  <script src="./words.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/match.js"></script>
+  <script src="./config.js"></script>
+  
+  
+  <script src="./quiz.js"></script>
+  <script src="./bots.js"></script>
+  <script src="./game.js"></script>
+  <script src="./mobile.js"></script>
+  <script src="./net.js"></script>
+</body>
+</html>
