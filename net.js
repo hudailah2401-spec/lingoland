@@ -104,6 +104,7 @@
     members = Object.entries(ch.presenceState()).map(([id, a]) => Object.assign({}, a[a.length - 1], { id }))
       .sort((a, b) => b.host - a.host || a.at - b.at || a.id.localeCompare(b.id));
     if (lobby.hidden || started) return;
+    if (!members.some((m) => m.id === me)) return;
     if (!members.some((m) => m.host)) return leave("หัวหน้าห้องออกจากห้องแล้ว");
     const rank = members.findIndex((m) => m.id === me);
     if (rank > 2) return leave("ห้องเต็มแล้ว (ครบ 3 คน)");
